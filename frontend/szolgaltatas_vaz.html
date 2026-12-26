@@ -22,5 +22,224 @@
       </div>
     </nav>
   </header>
+  <main class="container py-4">
+  <div class="d-flex flex-column gap-3">
+    <!-- 1. blokk: Bérszámfejtés -->
+    <section class="border rounded p-3">
+      <button
+        type="button"
+        class="btn btn-link p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 subtitle-toggle"
+        aria-expanded="false"
+        aria-controls="desc-berszamfejtes"
+      >
+        <span>Bérszámfejtés</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+
+      <div id="desc-berszamfejtes" class="mt-2 d-none">
+        <p class="text-muted mb-2">
+          Havi bérjegyzékek, TB-ügyintézés és bérszámfejtési igények pontosítása cégeknek.
+        </p>
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#quoteModal"
+          data-context="berszamfejtes"
+        >
+          Árajánlatkérés – Bérszámfejtés
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. blokk: Munkaügy -->
+    <section class="border rounded p-3">
+      <button
+        type="button"
+        class="btn btn-link p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 subtitle-toggle"
+        aria-expanded="false"
+        aria-controls="desc-munkaugy"
+      >
+        <span>Munkaügy</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+
+      <div id="desc-munkaugy" class="mt-2 d-none">
+        <p class="text-muted mb-2">
+          Foglalkoztatási kérdések, munkaszerződések és napi munkaügyi támogatás.
+        </p>
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#quoteModal"
+          data-context="munkaugy"
+        >
+          Árajánlatkérés – Munkaügy
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. blokk: Munkaügyi dokumentáció -->
+    <section class="border rounded p-3">
+      <button
+        type="button"
+        class="btn btn-link p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 subtitle-toggle"
+        aria-expanded="false"
+        aria-controls="desc-dokumentacio"
+      >
+        <span>Munkaügyi dokumentáció</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+
+      <div id="desc-dokumentacio" class="mt-2 d-none">
+        <p class="text-muted mb-2">
+          Kötelező nyilvántartások, belső szabályzatok és iratminták összeállítása.
+        </p>
+        <button
+          type="button"
+          class="btn btn-sm btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#quoteModal"
+          data-context="dokumentacio"
+        >
+          Árajánlatkérés – Dokumentáció
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Felugró ablak: csak az űrlap -->
+  <div class="modal fade" id="quoteModal" tabindex="-1" aria-label="Árajánlatkérő űrlap" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-body position-relative" id="quoteModalBody">
+          <!-- A bezárás gomb jobb felül marad, a form pedig alatta töltődik be -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Újrafelhasználható űrlapsablon -->
+  <template id="quoteFormTemplate">
+    <div class="d-flex justify-content-end mb-2">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bezárás"></button>
+    </div>
+
+    <form class="quote-form" novalidate>
+      <input type="hidden" name="context" value="" />
+
+      <fieldset class="mb-4">
+        <legend class="h6 border-bottom pb-2 mb-3">1. Kapcsolattartási adatok</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" data-for="companyName">Cégnév <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" data-id="companyName" name="company_name" placeholder="Cégnév" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" data-for="taxNumber">Adószám</label>
+            <input type="text" class="form-control" data-id="taxNumber" name="tax_number" placeholder="Adószám" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" data-for="contactName">Kapcsolattartó neve <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" data-id="contactName" name="contact_name" placeholder="Teljes név" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" data-for="contactEmail">E-mail-cím <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" data-id="contactEmail" name="email" placeholder="pelda@ceg.hu" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" data-for="contactPhone">Telefonszám</label>
+            <input type="tel" class="form-control" data-id="contactPhone" name="phone" placeholder="+36 ..." />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend class="h6 border-bottom pb-2 mb-3">2. Vállalati és szolgáltatási adatok</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" data-for="industry">Ágazat / tevékenység <span class="text-danger">*</span></label>
+            <select class="form-select" data-id="industry" name="industry" required>
+              <option value="" selected disabled>Válassz ágazatot...</option>
+              <option value="gyartas">gyártás</option>
+              <option value="kereskedelem">kereskedelem</option>
+              <option value="szolgaltatas">szolgáltatás</option>
+              <option value="logisztika">logisztika</option>
+              <option value="vendeglatas">vendéglátás</option>
+              <option value="egyeb">egyéb</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" data-for="headcount">Létszám <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" data-id="headcount" name="headcount" min="1" placeholder="Szám" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" data-for="payslipCount">Havi bérjegyzék</label>
+            <input type="number" class="form-control" data-id="payslipCount" name="payslip_count" min="0" placeholder="Szám" />
+            <div class="form-text">Bérszámfejtésnél kötelező.</div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-label">Nyelvek <span class="text-danger">*</span></div>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" data-id="langHu" name="languages[]" value="hu" />
+                <label class="form-check-label" data-for="langHu">Magyar</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" data-id="langEn" name="languages[]" value="en" />
+                <label class="form-check-label" data-for="langEn">Angol</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" data-id="langDe" name="languages[]" value="de" />
+                <label class="form-check-label" data-for="langDe">Német</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-label">Igényelt szolgáltatás <span class="text-danger">*</span></div>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="form-check">
+                <input class="form-check-input service-checkbox" type="checkbox" data-id="srvPayroll" name="services[]" value="berszamfejtes" />
+                <label class="form-check-label" data-for="srvPayroll">Bérszámfejtés</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input service-checkbox" type="checkbox" data-id="srvLabor" name="services[]" value="munkaugy" />
+                <label class="form-check-label" data-for="srvLabor">Munkaügy</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input service-checkbox" type="checkbox" data-id="srvDocs" name="services[]" value="munkaugyi_dokumentacio" />
+                <label class="form-check-label" data-for="srvDocs">Dokumentáció</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" data-for="notes">Egyéb információ / rövid leírás</label>
+            <textarea class="form-control" data-id="notes" name="notes" rows="3"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-2">
+        <legend class="h6 border-bottom pb-2 mb-3">3. Adatvédelem és beküldés</legend>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" data-id="privacyAccepted" name="privacy_accepted" required />
+          <label class="form-check-label" data-for="privacyAccepted">
+            Elolvastam és megismertem az
+            <a href="/adatkezelesi-tajekoztato" target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztatót</a>.
+            <span class="text-danger">*</span>
+          </label>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <small class="text-muted">* Kötelező mező.</small>
+          <button type="submit" class="btn btn-primary">Árajánlatkérés elküldése</button>
+        </div>
+      </fieldset>
+    </form>
+  </template>
+</main>
 </body>
 </html>
