@@ -1,38 +1,40 @@
-import { toggleSubtitle, loadFormTemplate, getFormPayload } from "../logic/quoteLogic.js";
+import { toggleDescription, prepareModalForm } from "../logic/servicesLogic.js";
 
-export function initQuoteEvents({ onSubmit } = {}) {
-  const modalEl = document.getElementById("quoteModal");
-  const modalBody = document.getElementById("quoteModalBody");
-  const template = document.getElementById("quoteFormTemplate");
+export function initServicesEvents({ onOpenModal } = {}) {
+  const modalEl = document.getElementById("serviceModal");
+  const formEl = document.getElementById("emptyServiceForm");
   const bsModal = window.bootstrap?.Modal?.getOrCreateInstance(modalEl);
 
-  let activeContext = null;
-  let activeForm = null;
+  const listeners = {
+    toggle: [],
+    open: [],
+  };
 
   document.querySelectorAll(".subtitle-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = document.getElementById(btn.getAttribute("aria-controls"));
-      if (target) toggleSubtitle(btn, target);
+      const targetId = btn.getAttribute("aria-controls");
+      const descEl = targetId ? document.getElementById(targetId) : null;
+      if (!descEl) return;
+
+      const isOpen = toggleDescription(btn, descEl);
+      listeners.toggle.forEach((fn) => fn({ targetId, isOpen }));
     });
   });
 
-  document.querySelectorAll("[data-quote-open]").forEach((btn) => {
+  document.querySelectorAll("[data-modal-open]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      activeContext = btn.dataset.context || "altalanos";
-      activeForm = loadFormTemplate(template, modalBody, activeContext);
-
-      const submitBtn = activeForm?.querySelector('button[type="submit"]');
-      submitBtn?.addEventListener("click", (e) => {
-        e.preventDefault();
-        const payload = getFormPayload(activeForm, activeContext);
-        onSubmit?.(payload, activeForm);
-      });
-
+      const serviceKey = btn.dataset.modalOpen || "";
+      prepareModalForm(formEl, serviceKey);
       bsModal?.show();
+
+      listeners.open.forEach((fn) => fn({ serviceKey, form: formEl }));
+      onOpenModal?.({ serviceKey, form: formEl });
     });
   });
 
   return {
-    closeModal: () => bsModal?.hide(),
+    on(eventName, cb) {
+      if (listeners[eventName]) listeners[eventName].push(cb);
+    },
   };
 }

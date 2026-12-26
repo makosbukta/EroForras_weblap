@@ -1,9 +1,11 @@
-import { initQuoteEvents } from "./events/quoteEvents.js";
-import { kuldArajanlatkerest } from "./api/kliens.js";
+import { initServicesEvents } from "./events/servicesEvents.js";
 
-const ui = initQuoteEvents({
-  async onSubmit(payload) {
-    await kuldArajanlatkerest(payload);
-    ui.closeModal();
+const servicesEvents = initServicesEvents({
+  onOpenModal({ serviceKey }) {
+    console.log("Modal megnyitva:", serviceKey);
   },
+});
+
+servicesEvents.on("toggle", ({ targetId, isOpen }) => {
+  console.log(targetId, isOpen ? "nyitva" : "zárva");
 });
