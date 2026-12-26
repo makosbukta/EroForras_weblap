@@ -1,4 +1,6 @@
-import { initServicesEvents } from "./events/servicesEvents.js";
+console.log("main js betöltődött");
+
+import { initServicesEvents } from "./events.js";
 
 const servicesEvents = initServicesEvents({
   onOpenModal({ serviceKey }) {

@@ -1,8 +1,9 @@
-import { toggleDescription, prepareModalForm } from "../logic/servicesLogic.js";
+import { toggleDescription, prepareModalForm } from "./logika.js";
 
 export function initServicesEvents({ onOpenModal } = {}) {
   const modalEl = document.getElementById("serviceModal");
   const formEl = document.getElementById("emptyServiceForm");
+  const openBtn = document.getElementById("openQuoteModalBtn");
   const bsModal = window.bootstrap?.Modal?.getOrCreateInstance(modalEl);
 
   const listeners = {
@@ -10,6 +11,7 @@ export function initServicesEvents({ onOpenModal } = {}) {
     open: [],
   };
 
+  // 5 alcím lenyitása / becsukása
   document.querySelectorAll(".subtitle-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.getAttribute("aria-controls");
@@ -21,16 +23,16 @@ export function initServicesEvents({ onOpenModal } = {}) {
     });
   });
 
-  document.querySelectorAll("[data-modal-open]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const serviceKey = btn.dataset.modalOpen || "";
-      prepareModalForm(formEl, serviceKey);
+  // 1 központi ajánlatkérő gomb
+  if (openBtn) {
+    openBtn.addEventListener("click", () => {
+      prepareModalForm(formEl, "arajanlatkeres");
       bsModal?.show();
 
-      listeners.open.forEach((fn) => fn({ serviceKey, form: formEl }));
-      onOpenModal?.({ serviceKey, form: formEl });
+      listeners.open.forEach((fn) => fn({ form: formEl }));
+      onOpenModal?.({ form: formEl });
     });
-  });
+  }
 
   return {
     on(eventName, cb) {
