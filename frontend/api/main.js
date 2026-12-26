@@ -1,11 +1,9 @@
-import { initQuoteModalEvents } from "./events/quoteModalEvents.js";
+import { initQuoteEvents } from "./events/quoteEvents.js";
+import { kuldArajanlatkerest } from "./api/kliens.js";
 
-const quoteModal = initQuoteModalEvents({
-  onSubmit(payload) {
-    console.log("Ajánlatkérés beküldve:", payload);
+const ui = initQuoteEvents({
+  async onSubmit(payload) {
+    await kuldArajanlatkerest(payload);
+    ui.closeModal();
   },
-});
-
-quoteModal.on("subtitleToggle", ({ targetId, isOpen }) => {
-  console.log(`${targetId}:`, isOpen ? "lenyitva" : "becsukva");
 });
