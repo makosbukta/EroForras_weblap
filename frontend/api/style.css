@@ -1,0 +1,26 @@
+/* Erő Forrás – kizárólag wireframe stílusok */
+:root { --wire-border: #a9a9ae; --wire-text: #444852; }
+body { color: var(--wire-text); background: #fff; }
+.page-section { scroll-margin-top: 1rem; }
+.section-alt { background: #f7f8fa; }
+.section-title { font-size: 1.5rem; font-weight: 400; margin-bottom: 3rem; }
+
+.wire-box {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 1.25rem; border: 1px solid var(--wire-border);
+  border-radius: 2px; background: #fff; color: var(--wire-text);
+  text-align: center; text-decoration: none; overflow-wrap: anywhere;
+}
+a.wire-box:hover, a.wire-box:focus-visible { border-color: #244a76; background: #f5f7fb; }
+.motto-box { min-height: 115px; justify-content: flex-start; align-items: flex-start; color: #92959c; }
+.feature-box { min-height: 245px; font-size: 1.4rem; }
+.service-box { min-height: 350px; font-size: 1.3rem; }
+.topic-box { min-height: 70px; }
+.article-box, .media-box { min-height: 280px; }
+.media-box { background: #f1f2f4; }
+@media (max-width: 767.98px) {
+  .section-title { margin-bottom: 1.5rem; }
+  .feature-box { min-height: 155px; }
+  .service-box { min-height: 180px; }
+  .article-box, .media-box { min-height: 210px; }
+}
