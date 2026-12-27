@@ -1,13 +1,12 @@
-
-import { toggleDescription } from "./main.js";
-import { prepareModalForm } from "./main.js";
-
-//felugró ablak
-export function initServicesEvents({ onOpenModal } = {}) {
-  const modalEl = document.getElementById("serviceModal");
-  const formEl = document.getElementById("emptyServiceForm");
+/**
+ * Szolgáltatási oldal fő eseményei (alcím lenyitás + modal megnyitás).
+ */
+export function initServicesEvents({
+  onToggleSubtitle,
+  onOpenQuoteModal,
+} = {}) {
   const openBtn = document.getElementById("openQuoteModalBtn");
-  const bsModal = window.bootstrap?.Modal?.getOrCreateInstance(modalEl);
+  const subtitleButtons = [...document.querySelectorAll(".subtitle-toggle")];
 
   const listeners = {
     toggle: [],
@@ -15,25 +14,27 @@ export function initServicesEvents({ onOpenModal } = {}) {
   };
 
   // 5 alcím lenyitása / becsukása
-  document.querySelectorAll(".subtitle-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("aria-controls");
-      const descEl = targetId ? document.getElementById(targetId) : null;
-      if (!descEl) return;
+  subtitleButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.getAttribute("aria-controls");
+    const descEl = targetId ? document.getElementById(targetId) : null;
+    if (!descEl) return;
 
-      const isOpen = toggleDescription(btn, descEl);
-      listeners.toggle.forEach((fn) => fn({ targetId, isOpen }));
-    });
+    const isOpen = onToggleSubtitle
+      ? onToggleSubtitle({ button: btn, descEl, targetId })
+      : !descEl.classList.contains("d-none");
+
+    const detail = { button: btn, descEl, targetId, isOpen };
+    listeners.toggle.forEach((fn) => fn(detail));
   });
+});
 
   // 1 központi ajánlatkérő gomb
   if (openBtn) {
     openBtn.addEventListener("click", () => {
-      prepareModalForm(formEl, "arajanlatkeres");
-      bsModal?.show();
-
-      listeners.open.forEach((fn) => fn({ form: formEl }));
-      onOpenModal?.({ form: formEl });
+      const detail = { button: openBtn, serviceKey: "arajanlatkeres" };
+      onOpenQuoteModal?.(detail);
+      listeners.open.forEach((fn) => fn(detail));
     });
   }
 
@@ -44,8 +45,9 @@ export function initServicesEvents({ onOpenModal } = {}) {
   };
 }
 
-
-//Űrlap elemek a szolgáltatások oldalon
+/**
+ * Ajánlatkérő űrlap mező- és beküldés-eseményei.
+ */
 export function bindQuoteFormEvents(
   form,
   { onServicesChange, onLanguagesChange, onPayrollChange, onSubmit } = {}
