@@ -1,3 +1,5 @@
+
+/*Főoldal*/
 .motto{
     min-height: 40vh;
     display: flex;
@@ -29,16 +31,12 @@
     transition: all 0.3s ease;
 }
 
-
-
 .btn-1 {
     background-image: url("images/kep1.jpg");
 }
-
 .btn-2 {
     background-image: url("images/kep2.jpg");
 }
-
 .btn-3 {
     background-image: url("images/kep3.jpg");
 }
@@ -56,13 +54,3 @@ footer {
     color: white;
 }
 
-.footer-link {
-    color: #adb5bd;
-    text-decoration: none;
-    transition: 0.2s;
-}
-
-.footer-link:hover {
-    color: white;
-    text-decoration: underline;
-}
