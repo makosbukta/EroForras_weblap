@@ -1,3 +1,7 @@
+/*
+Itt van az összes oldal összes elemének az esemény figyelői.
+*/
+
 // Szolgáltatások oldal eseményei (alcím lenyitás + felugró ablak megnyitása)
 export function oldalEsemenyekInditasa({ alcimKattintas, ablakMegnyitas } = {}) {
   const ajanlatGomb = document.getElementById("felugroAblakGomb");

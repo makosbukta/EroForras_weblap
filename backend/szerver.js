@@ -1,0 +1,1 @@
+//itt lesz a Supabase-kapcsolat és az adatbázis-műveletek (például az ajánlatkérések beszúrása, szolgáltatások lekérése), így a kulcsok és a táblahívások egy helyen maradnak.
