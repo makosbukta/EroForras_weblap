@@ -1,1 +1,0 @@
-//a Node HTTP szerver (pl. /api/services és /api/quote-requests útvonalakkal), ami fogadja a kliens.js kéréseit, ellenőrzi a bejövő adatot, és meghívja az adatbazis.js függvényeit.
