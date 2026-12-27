@@ -49,16 +49,6 @@
     transform: scale(0.95);
 }
 
-footer {
-    background-color: #212529;
-    color: white;
-}
-
-
-.footer-link:hover {
-    color: white;
-    text-decoration: underline;
-}
 /* =========================================
    ERŐ FORRÁS - ÁRAJÁNLATKÉRŐ ŰRLAP
    ========================================= */
