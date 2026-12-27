@@ -1,80 +1,82 @@
-/**
- * Szolgáltatási oldal fő eseményei (alcím lenyitás + modal megnyitás).
- */
-export function initServicesEvents({
-  onToggleSubtitle,
-  onOpenQuoteModal,
-} = {}) {
-  const openBtn = document.getElementById("openQuoteModalBtn");
-  const subtitleButtons = [...document.querySelectorAll(".subtitle-toggle")];
+// Szolgáltatások oldal eseményei (alcím lenyitás + felugró ablak megnyitása)
+export function oldalEsemenyekInditasa({ alcimKattintas, ablakMegnyitas } = {}) {
+  const ajanlatGomb = document.getElementById("felugroAblakGomb");
+  const alcimGombok = Array.from(document.querySelectorAll(".subtitle-toggle"));
 
-  const listeners = {
-    toggle: [],
-    open: [],
+  const feliratkozok = {
+    valtas: [],
+    megnyitas: [],
   };
 
-  // 5 alcím lenyitása / becsukása
-  subtitleButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const targetId = btn.getAttribute("aria-controls");
-    const descEl = targetId ? document.getElementById(targetId) : null;
-    if (!descEl) return;
+  // Az 5 alcím nyitása / zárása kattintásra
+  alcimGombok.forEach((gomb) => {
+    gomb.addEventListener("click", () => {
+      const celAzonosito = gomb.getAttribute("aria-controls");
+      const leirasElem = celAzonosito ? document.getElementById(celAzonosito) : null;
+      if (!leirasElem) return;
 
-    const isOpen = onToggleSubtitle
-      ? onToggleSubtitle({ button: btn, descEl, targetId })
-      : !descEl.classList.contains("d-none");
+      const nyitvaVan = alcimKattintas
+        ? alcimKattintas({ gomb, leirasElem, celAzonosito })
+        : !leirasElem.classList.contains("d-none");
 
-    const detail = { button: btn, descEl, targetId, isOpen };
-    listeners.toggle.forEach((fn) => fn(detail));
+      const adat = { gomb, leirasElem, celAzonosito, nyitvaVan };
+      feliratkozok.valtas.forEach((fv) => fv(adat));
+    });
   });
-});
 
-  // 1 központi ajánlatkérő gomb
-  if (openBtn) {
-    openBtn.addEventListener("click", () => {
-      const detail = { button: openBtn, serviceKey: "arajanlatkeres" };
-      onOpenQuoteModal?.(detail);
-      listeners.open.forEach((fn) => fn(detail));
+  // 1 központi "Ajánlatot kérek" gomb kattintása
+  if (ajanlatGomb) {
+    ajanlatGomb.addEventListener("click", () => {
+      const adat = { gomb: ajanlatGomb, szolgaltatasKulcs: "arajanlatkeres" };
+      ablakMegnyitas?.(adat);
+      feliratkozok.megnyitas.forEach((fv) => fv(adat));
     });
   }
 
   return {
-    on(eventName, cb) {
-      if (listeners[eventName]) listeners[eventName].push(cb);
+    esemeny(nev, fv) {
+      if (feliratkozok[nev]) feliratkozok[nev].push(fv);
     },
   };
 }
 
-/**
- * Ajánlatkérő űrlap mező- és beküldés-eseményei.
- */
-export function bindQuoteFormEvents(
-  form,
-  { onServicesChange, onLanguagesChange, onPayrollChange, onSubmit } = {}
+// Ajánlatkérő űrlap mezőinek és beküldésének eseményei
+export function urlapEsemenyekBekotese(
+  urlap,
+  { szolgaltatasValtas, nyelvValtas, berfejtValtas, bekuldes } = {}
 ) {
-  if (!form) return () => {};
+  if (!urlap) return () => {};
 
-  const services = [...form.querySelectorAll('input[name="services[]"]')];
-  const languages = [...form.querySelectorAll('input[name="languages[]"]')];
-  const payroll = form.querySelector("#payroll");
+  const szolgaltatasok = Array.from(urlap.querySelectorAll('input[name="services[]"]'));
+  const nyelvek = Array.from(urlap.querySelectorAll('input[name="languages[]"]'));
+  const berfejt = urlap.querySelector("#payroll");
 
-  const handleServices = () => onServicesChange?.(services);
-  const handleLanguages = () => onLanguagesChange?.(languages);
-  const handlePayroll = () => onPayrollChange?.(payroll);
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    onSubmit?.(event, form);
+  const kezeloSzolgaltatas = () => szolgaltatasValtas?.(szolgaltatasok);
+  const kezeloNyelv = () => nyelvValtas?.(nyelvek);
+  const kezeloBerfejt = () => berfejtValtas?.(berfejt);
+  const kezeloBekuldes = (esemenyObj) => {
+    esemenyObj.preventDefault();
+    bekuldes?.(esemenyObj, urlap);
   };
 
-  services.forEach((cb) => cb.addEventListener("change", handleServices));
-  languages.forEach((cb) => cb.addEventListener("change", handleLanguages));
-  payroll?.addEventListener("change", handlePayroll);
-  form.addEventListener("submit", handleSubmit);
+  szolgaltatasok.forEach((jelolonegyzet) =>
+    jelolonegyzet.addEventListener("change", kezeloSzolgaltatas)
+  );
+  nyelvek.forEach((jelolonegyzet) =>
+    jelolonegyzet.addEventListener("change", kezeloNyelv)
+  );
+  if (berfejt) berfejt.addEventListener("change", kezeloBerfejt);
+  urlap.addEventListener("submit", kezeloBekuldes);
 
+  // Visszaadunk egy takarító függvényt, hogy újranyitáskor ne duplázódjanak a figyelők
   return () => {
-    services.forEach((cb) => cb.removeEventListener("change", handleServices));
-    languages.forEach((cb) => cb.removeEventListener("change", handleLanguages));
-    payroll?.removeEventListener("change", handlePayroll);
-    form.removeEventListener("submit", handleSubmit);
+    szolgaltatasok.forEach((jelolonegyzet) =>
+      jelolonegyzet.removeEventListener("change", kezeloSzolgaltatas)
+    );
+    nyelvek.forEach((jelolonegyzet) =>
+      jelolonegyzet.removeEventListener("change", kezeloNyelv)
+    );
+    if (berfejt) berfejt.removeEventListener("change", kezeloBerfejt);
+    urlap.removeEventListener("submit", kezeloBekuldes);
   };
 }

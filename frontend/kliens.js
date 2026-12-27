@@ -1,45 +1,44 @@
-const API_BASE = "/api";
+// Szerverrel való kommunikáció (GET és POST kérések)
+const API_CIM = "/api";
 
-/**
- * Lekéri a szolgáltatások listáját (GET).
- */
-export async function lekerSzolgaltatasokat() {
-  const res = await fetch(`${API_BASE}/services`, {
+// Szolgáltatások listájának lekérése (GET)
+export async function szolgaltatasokLekeres() {
+  const valasz = await fetch(`${API_CIM}/services`, {
     method: "GET",
     headers: { Accept: "application/json" },
   });
 
-  if (!res.ok) {
-    throw new Error(`GET hiba (${res.status})`);
+  if (!valasz.ok) {
+    throw new Error(`GET hiba (${valasz.status})`);
   }
 
-  return res.json();
+  return valasz.json();
 }
 
-/**
- * Elküldi az ajánlatkérő űrlap adatait (POST).
- * Jelenleg a DB-kapcsolat még nincs aktív, ezért mock választ ad, ha a backend nem él.
- */
-export async function kuldArajanlatot(form) {
-  const formData = form instanceof HTMLFormElement ? new FormData(form) : null;
-  const payload = formData ? Object.fromEntries(formData.entries()) : (form ?? {});
+// Ajánlatkérő űrlap elküldése (POST)
+export async function ajanlatKuldes(urlap) {
+  const adatObjektum = urlap instanceof HTMLFormElement ? new FormData(urlap) : null;
+  const kuldendoAdat = adatObjektum
+    ? Object.fromEntries(adatObjektum.entries())
+    : (urlap ?? {});
 
   try {
-    const res = await fetch(`${API_BASE}/quote-requests`, {
+    const valasz = await fetch(`${API_CIM}/quote-requests`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(kuldendoAdat),
     });
 
-    if (!res.ok) {
-      throw new Error(`POST hiba (${res.status})`);
+    if (!valasz.ok) {
+      throw new Error(`POST hiba (${valasz.status})`);
     }
 
-    return await res.json();
+    return await valasz.json();
   } catch {
+    // Amíg nincs backend/adatbázis, ezt a visszajelzést kapja a felhasználó
     return {
       ok: false,
-      message: "Az űrlap ellenőrzése sikeres! Az adatbázis-kapcsolat még nem aktív.",
+      uzenet: "Az űrlap ellenőrzése sikeres! Az adatbázis-kapcsolat még nem aktív.",
     };
   }
 }
