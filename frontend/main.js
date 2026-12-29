@@ -123,4 +123,3 @@ const fixUrlap = document.getElementById("quoteForm");
 if (fixUrlap) {
   elozoUrlapTakaritas = urlapInditasa(fixUrlap);
 }
-
