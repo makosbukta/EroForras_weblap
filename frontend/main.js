@@ -1,133 +1,143 @@
-import { oldalEsemenyekInditasa, urlapEsemenyekBekotese, onScrollFunction } from "./events.js";
-import { ajanlatKuldes } from "./kliens.js";
+import {
+  oldalEsemenyekInditasa,
+  quoteFormInditasa,
+  leirasValtas,
+  urlapKlonozasaSablonbol,
+  mottoGorgetesKezeles,
+} from "./events.js";
+import { fnAjanlatkeresKuldese } from "./kliens.js";
 
+// ============================================================================
+// 1. FŐOLDAL (Állapot, konfiguráció, kikommentelt DOM-referenciák)
+// ============================================================================
 
-// --- Referencia a HTML elemekhez (kommentben, átláthatóság miatt) ---
-// Felugró ablak: #serviceModal
-// Felugró ablak törzse (ide kerül a klónozott űrlap): .modal-body
-// Űrlap sablon: #quoteFormTemplate
-// Központi gomb: #felugroAblakGomb
-// Alcím gombok: .subtitle-toggle
-// Űrlap mezők: input[name="services[]"], input[name="languages[]"], #payroll, #payslipCount
+// DOM-referenciák (csak tájékoztatásul, a lekérés a hívásnál/indításnál történik):
+// - Mottó konténer: #motto-container
 
-const felugroAblakElem = document.getElementById("serviceModal");
-const bootstrapAblak =
-  felugroAblakElem && window.bootstrap && window.bootstrap.Modal
-    ? window.bootstrap.Modal.getOrCreateInstance(felugroAblakElem)
+const fooldalKonfig = {
+  gorgetesiKuszobPx: 50,
+  mottoKicsiMeret: "3rem",
+  mottoAlapMeret: "4rem",
+};
+
+const fooldalAllapot = {
+  mottoElem: document.getElementById("motto-container"),
+};
+
+// ============================================================================
+// 2. SZOLGÁLTATÁSOK OLDAL (Állapot, konfiguráció, kikommentelt DOM-referenciák)
+// ============================================================================
+
+// DOM-referenciák:
+// - Központi gomb: #felugroAblakGomb
+// - Alcím gombok: .subtitle-toggle
+// - Felugró ablak (modal): #serviceModal
+// - Modal törzs: #serviceModal .modal-body
+
+const szolgaltatasokKonfig = {
+  alapSzolgaltatasKulcs: "arajanlatkeres",
+  elerhetoSzolgaltatasok: ["payroll", "labour", "documentation"],
+  elerhetoNyelvek: ["hu", "en", "de"],
+};
+
+const szolgaltatasokAllapot = {
+  ajanlatGomb: document.getElementById("felugroAblakGomb"),
+  alcimGombok: Array.from(document.querySelectorAll(".subtitle-toggle")),
+  felugroAblakElem: document.getElementById("serviceModal"),
+  bootstrapAblak: null,
+};
+
+szolgaltatasokAllapot.bootstrapAblak =
+  szolgaltatasokAllapot.felugroAblakElem && window.bootstrap?.Modal
+    ? window.bootstrap.Modal.getOrCreateInstance(szolgaltatasokAllapot.felugroAblakElem)
     : null;
 
-// Ebben tároljuk az előző űrlap takarító függvényét
-let elozoUrlapTakaritas = null;
+// ============================================================================
+// 3. ÁRAJÁNLATKÉRŐ ŰRLAP (Állapot, konfiguráció, kikommentelt DOM-referenciák)
+// ============================================================================
 
-// --- Megjelenítéshez tartozó függvények ---
+// DOM-referenciák:
+// - Sablon: #quoteFormTemplate / #formTemplate
+// - Fix űrlap: #quoteForm
+// - Visszajelző elem: #quoteFeedback (ha van a HTML-ben)
+// - Mezők: input[name="services[]"], input[name="language"], #payroll, #payslipCount
 
-// Lenyitja vagy becsukja a kiválasztott szolgáltatás leírását
-export function leirasValtas(gomb, leirasElem) {
-  const rejtveLett = leirasElem.classList.toggle("d-none");
-  const nyitvaVan = !rejtveLett;
-  gomb.setAttribute("aria-expanded", String(nyitvaVan));
-  return nyitvaVan;
-}
+const urlapKonfig = {
+  sablonAzonositok: ["quoteFormTemplate", "formTemplate"],
+  urlapSzelektor: "#quoteForm",
+  visszajelzesSzelektor: "#quoteFeedback",
+};
 
-// Kiüríti a felugró ablakot, és frissen beklónozza a <template>-ből az űrlapot
-// Kiüríti az űrlap konténert, és beklónozza a #formTemplate tartalmát
-export function urlapKlonozasaSablonbol(celKontener, sablonAzonosito = "formTemplate") {
-  const sablon = document.getElementById(sablonAzonosito);
-  if (!celKontener || !sablon) return null;
+const urlapAllapot = {
+  elozoTakaritas: null,
+  fixUrlap: document.getElementById("quoteForm"),
+  visszajelzesElem: document.getElementById("quoteFeedback"),
+};
 
-  celKontener.innerHTML = "";
-  const masolat = sablon.content.cloneNode(true);
-  celKontener.appendChild(masolat);
+// ============================================================================
+// 4. ESEMÉNYEK BEKÖTÉSE (Csak függvényhívások)
+// ============================================================================
 
-  return celKontener.querySelector("#quoteForm") || celKontener.querySelector("form");
-}
+// Főoldal
+window.addEventListener("scroll", () => {
+  mottoGorgetesKezeles(
+    fooldalAllapot.mottoElem,
+    fooldalKonfig.gorgetesiKuszobPx,
+    fooldalKonfig.mottoKicsiMeret,
+    fooldalKonfig.mottoAlapMeret
+  );
+});
 
-// --- Űrlap ellenőrzése (korábbi quote.js logika) ---
-
-// Ellenőrzi, hogy egy jelölőnégyzet-csoportban van-e legalább egy bepipált elem
-function jelolocsoportEllenorzes(jelolonegyzetek, hibaUzenet) {
-  if (!jelolonegyzetek || jelolonegyzetek.length === 0) return;
-  const vanKivalasztott = jelolonegyzetek.some((elem) => elem.checked);
-  jelolonegyzetek[0].setCustomValidity(vanKivalasztott ? "" : hibaUzenet);
-}
-
-// Ha be van pipálva a bérszámfejtés, kötelezővé teszi a bérjegyzék darabszámot
-function berjegyzekSzamEllenorzes(urlap) {
-  const berfejt = urlap.querySelector("#payroll");
-  const berjegyzekSzam = urlap.querySelector("#payslipCount");
-  if (!berfejt || !berjegyzekSzam) return;
-  berjegyzekSzam.required = berfejt.checked;
-}
-
-// Beköti az ellenőrzést és a beküldést az adott űrlapra
-export function urlapInditasa(urlap) {
-  if (!urlap) return () => {};
-
-  const szolgaltatasok = Array.from(urlap.querySelectorAll('input[name="services[]"]'));
-  const nyelvek = Array.from(urlap.querySelectorAll('input[name="languages[]"]'));
-
-  const szolgaltatasEllenorzes = () =>
-    jelolocsoportEllenorzes(szolgaltatasok, "Kérjük, válasszon legalább egy szolgáltatást!");
-  const nyelvEllenorzes = () =>
-    jelolocsoportEllenorzes(nyelvek, "Kérjük, válasszon legalább egy ügyintézési nyelvet!");
-  const berfejtEllenorzes = () => berjegyzekSzamEllenorzes(urlap);
-
-  // Kezdeti állapot beállítása megnyitáskor
-  szolgaltatasEllenorzes();
-  nyelvEllenorzes();
-  berfejtEllenorzes();
-
-  return urlapEsemenyekBekotese(urlap, {
-    szolgaltatasValtas: szolgaltatasEllenorzes,
-    nyelvValtas: nyelvEllenorzes,
-    berfejtValtas: berfejtEllenorzes,
-    async bekuldes(_esemenyObj, aktualisUrlap) {
-      if (!aktualisUrlap.checkValidity()) {
-        aktualisUrlap.reportValidity();
-        return;
-      }
-      const eredmeny = await ajanlatKuldes(aktualisUrlap);
-      alert(eredmeny.uzenet);
-    },
-  });
-}
-
-// --- Oldal összekötése ---
-
-const esemenyek = oldalEsemenyekInditasa({
+// Szolgáltatások oldal + modal-ba klónozott űrlap
+const szolgaltatasEsemenyek = oldalEsemenyekInditasa({
+  ajanlatGomb: szolgaltatasokAllapot.ajanlatGomb,
+  alcimGombok: szolgaltatasokAllapot.alcimGombok,
   alcimKattintas({ gomb, leirasElem }) {
     return leirasValtas(gomb, leirasElem);
   },
   ablakMegnyitas({ szolgaltatasKulcs }) {
-    if (elozoUrlapTakaritas) elozoUrlapTakaritas();
+    urlapAllapot.elozoTakaritas?.();
 
-    const ablakTorzs = felugroAblakElem
-      ? felugroAblakElem.querySelector(".modal-body")
+    const ablakTorzs = szolgaltatasokAllapot.felugroAblakElem
+      ? szolgaltatasokAllapot.felugroAblakElem.querySelector(".modal-body")
       : null;
-    const betoltottUrlap = urlapKlonozasaSablonbol(ablakTorzs);
+
+    const sablonElem =
+      document.getElementById(urlapKonfig.sablonAzonositok[0]) ||
+      document.getElementById(urlapKonfig.sablonAzonositok[1]);
+
+    const betoltottUrlap = urlapKlonozasaSablonbol(
+      ablakTorzs,
+      sablonElem,
+      urlapKonfig.urlapSzelektor
+    );
     if (!betoltottUrlap) return;
 
     betoltottUrlap.dataset.service = szolgaltatasKulcs;
-    elozoUrlapTakaritas = urlapInditasa(betoltottUrlap);
 
-    if (bootstrapAblak) bootstrapAblak.show();
-    console.log("Ablak megnyitva:", szolgaltatasKulcs);
+    const visszajelzes =
+      betoltottUrlap.querySelector(urlapKonfig.visszajelzesSzelektor) ||
+      urlapAllapot.visszajelzesElem;
+
+    urlapAllapot.elozoTakaritas = quoteFormInditasa({
+      form: betoltottUrlap,
+      visszajelzesElem: visszajelzes,
+      kuldesFv: fnAjanlatkeresKuldese,
+    });
+
+    szolgaltatasokAllapot.bootstrapAblak?.show();
   },
 });
 
-esemenyek.esemeny("valtas", ({ celAzonosito, nyitvaVan }) => {
+szolgaltatasEsemenyek.esemeny("valtas", ({ celAzonosito, nyitvaVan }) => {
   console.log(celAzonosito, nyitvaVan ? "nyitva" : "zárva");
 });
 
-// Ha az űrlap nem sablonból, hanem fixen a lapon van, itt is elindul
-const fixUrlap = document.getElementById("quoteForm");
-if (fixUrlap) {
-  elozoUrlapTakaritas = urlapInditasa(fixUrlap);
+// Ha az űrlap fixen a lapon van (nem sablonból)
+if (urlapAllapot.fixUrlap) {
+  urlapAllapot.elozoTakaritas = quoteFormInditasa({
+    form: urlapAllapot.fixUrlap,
+    visszajelzesElem: urlapAllapot.visszajelzesElem,
+    kuldesFv: fnAjanlatkeresKuldese,
+  });
 }
-
-
-/*
-főoldal
-*/
-//összemenő mottó:
-window.onscroll = function() {onScrollFunction()};
