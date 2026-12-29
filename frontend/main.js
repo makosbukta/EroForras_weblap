@@ -124,13 +124,3 @@ if (fixUrlap) {
   elozoUrlapTakaritas = urlapInditasa(fixUrlap);
 }
 
-//összemenő mottó:
-window.onscroll = function() {scrollFunction()};
-
-function scrollFunction() {
-  if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
-    document.getElementById("motto-container").style.fontSize = "3rem";
-  } else {
-    document.getElementById("motto-container").style.fontSize = "4rem";
-  }
-}

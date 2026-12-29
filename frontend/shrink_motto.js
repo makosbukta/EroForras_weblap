@@ -1,4 +1,4 @@
-//összekötő motto
+//összemenő mottó:
 
 window.onscroll = function() {scrollFunction()};
 
