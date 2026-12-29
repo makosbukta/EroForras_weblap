@@ -1,0 +1,13 @@
+# Környezeti változók és titkok
+.env
+.env.*
+kapcsolat.env
+*.env
+
+# Függőségek és futásidejű maradványok
+node_modules/
+npm-debug.log*
+
+# Szerkesztő / OS
+.DS_Store
+Thumbs.db
