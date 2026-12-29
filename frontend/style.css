@@ -4,6 +4,17 @@
   position: sticky;
   top: 0;
   padding: 10px 16px;
+  z-index: 9999;
+  background-color: #0c356a;
+  
+}
+.nav-link{
+    color: #d5d9de;
+    font-size: 1.25em;
+}
+.navbar-brand{
+    color: #d5d9de;
+    font-size: 2em;
 }
 /*
 .body{
@@ -14,7 +25,13 @@
 
 }
     */
-    
+  body {
+    background-image: url("images/stock/903aceed-4274-42fd-ad40-318c555bffcc.webp");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}  
 
 /*Főoldal*/
 #motto-container {
@@ -22,7 +39,7 @@
     padding: 4em 1em;
     width: fit-content;
     transition: font-size 0.3s ease, padding 0.3s ease;
-
+ 
 }
 
 #motto-container h1 {
@@ -32,10 +49,19 @@
    color: rgb(0, 8, 9);
    
 }
-  
+
+.img-container{
+    background-color: #3886e0;
+    padding: 1em;
+    border-radius: 15px;
+    width: 95%;
+    margin: 0%, auto;
+    padding: auto;
+}
+
 .img-row{
-   margin-left: 1.5rem;
-   margin-right: 1.5rem;
+   
+
 
 }
 
@@ -51,7 +77,7 @@
     background-size: cover;
     background-position: center;
 
-    border: 2px solid #333;
+    border: 3px solid #d4e6ff;
     border-radius: 15px;
     color: white;
     text-decoration: none;
@@ -62,21 +88,6 @@
 
     transition: all 0.3s ease;
 }
-
-.rolunk-container {
-    font-size: 1.5rem;
-    text-align: justify;
-    padding: 1em;
-    width: 95%;
-    max-width: none;
-    margin: 2.5% auto;
-}
-
-.rolunk-kep {
-    width: 100%;
-    max-height: 40.625rem;
-    object-fit: contain;
-}
 .btn-1 {
     background-image: url("./images/stock/szolgaltatasok.jpg");
 }
@@ -86,7 +97,6 @@
 .btn-3 {
     background-image: url("./images/stock/rolunk.jpg");
 }
-
 .image-button:hover {
     transform: scale(1.03);
     filter: brightness(0.8);
@@ -94,6 +104,24 @@
 .image-button:active {
     transform: scale(0.95);
 }
+.rolunk-container {
+    font-size: 1.5rem;
+    text-align: justify;
+    padding: 1em;
+    width: 95%;
+    max-width: none;
+    margin: 2.5% auto;
+    background-color: #ffffff;
+    border-radius: 15px;
+}
+
+.rolunk-kep {
+    width: 100%;
+    max-height: 40.625rem;
+    object-fit: contain;
+}
+
+
 
 /* =========================================
    ERŐ FORRÁS - ÁRAJÁNLATKÉRŐ ŰRLAP
