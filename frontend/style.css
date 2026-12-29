@@ -57,13 +57,13 @@
    margin: 2.5%;
 
 .btn-1 {
-    background-image: url("/EroForras_weblap/images/stock/szolgaltatasok.jpg");
+    background-image: url("./images/stock/szolgaltatasok.jpg");
 }
 .btn-2 {
-    background-image: url("/EroForras_weblap/images/stock/oktatas.jpg");
+    background-image: url("./images/stock/oktatas.jpg");
 }
 .btn-3 {
-    background-image: url("/EroForras_weblap/images/stock/rolunk.jpg");
+    background-image: url("./images/stock/rolunk.jpg");
 }
 
 .image-button:hover {
