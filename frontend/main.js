@@ -4,7 +4,7 @@ import {
   leirasValtas,
   urlapKlonozasaSablonbol,
   mottoGorgetesKezeles,
-} from "./events.js";
+} from "./fuggvenyek.js";
 import { fnAjanlatkeresKuldese } from "./kliens.js";
 
 // ============================================================================
