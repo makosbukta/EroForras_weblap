@@ -1,5 +1,6 @@
-import { oldalEsemenyekInditasa, urlapEsemenyekBekotese } from "./events.js";
+import { oldalEsemenyekInditasa, urlapEsemenyekBekotese, onScrollFunction } from "./events.js";
 import { ajanlatKuldes } from "./kliens.js";
+
 
 // --- Referencia a HTML elemekhez (kommentben, átláthatóság miatt) ---
 // Felugró ablak: #serviceModal
@@ -123,3 +124,10 @@ const fixUrlap = document.getElementById("quoteForm");
 if (fixUrlap) {
   elozoUrlapTakaritas = urlapInditasa(fixUrlap);
 }
+
+
+/*
+főoldal
+*/
+//összemenő mottó:
+window.onscroll = function() {onScrollFunction()};
