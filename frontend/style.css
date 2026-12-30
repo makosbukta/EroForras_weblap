@@ -7,7 +7,7 @@
   top: 0;
   padding: 10px 16px;
   z-index: 9999;
-  background-color: #0c356a ;
+  background-color: #1B354B ;
   
 }
 .header .navbar-brand,
@@ -62,12 +62,13 @@ body {
     height: auto;
 }
 .img-container{
-    background-color: #3886e0;
-    padding: 1em;
+    background-color: #ffffff;
+    padding: 1.5em;
     border-radius: 15px;
     width: 95%;
-    margin: 0%, auto;
-    padding: auto;
+    margin: 0 auto;
+    box-shadow: 0 10px 24px rgba(12, 53, 106, 0.08);
+   
 }
 
 
@@ -83,14 +84,15 @@ body {
     background-size: cover;
     background-position: center;
 
-    border: 3px solid #d4e6ff;
     border-radius: 15px;
+    border: 2px #1B354B;
     color: white;
     text-decoration: none;
 
     font-size: clamp(1.2rem, 2vw, 2rem);
     font-weight: bold;
     text-shadow: 2px 2px 5px black;
+    box-shadow: 0 10px 24px rgba(12, 53, 106, 0.08);
 
     transition: all 0.3s ease;
 }
