@@ -43,13 +43,24 @@
 }
 
 #motto-container h1 {
+    
     font-size: 1em;
     margin: 0;
    
    color: rgb(0, 8, 9);
    
 }
-
+#motto-container h2  {
+    font-size: 0,5em;
+    margin: 0;
+    padding-left: 7%;
+    color: #021831;
+}
+.logo {
+    width: 15rem;
+    max-width: 100%;
+    height: auto;
+}
 .img-container{
     background-color: #3886e0;
     padding: 1em;
@@ -116,8 +127,15 @@
     object-fit: contain;
 }
 
+/*Oktatas*/
 
-
+.rowg-0 {
+    font-size: 1em;
+    font: bold;
+    margin: 0;
+    padding-left: 7%;
+    color: #010408;
+}
 /* =========================================
    ERŐ FORRÁS - ÁRAJÁNLATKÉRŐ ŰRLAP
    ========================================= */
