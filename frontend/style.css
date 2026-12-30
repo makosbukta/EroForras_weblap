@@ -1,37 +1,37 @@
-
+/*  ================
+    Főoldal - style
+    ================ */
 
 .header {
   position: sticky;
   top: 0;
   padding: 10px 16px;
   z-index: 9999;
-  background-color: #0c356a;
+  background-color: #0c356a ;
   
 }
-.nav-link{
-    color: #d5d9de;
-    font-size: 1.25em;
+.header .navbar-brand,
+.header .nav-link {
+  color: #ffffff;
 }
-.navbar-brand{
-    color: #d5d9de;
-    font-size: 2em;
-}
-/*
-.body{
-    background-image: url(images/stock/903aceed-4274-42fd-ad40-318c555bffcc.webp);
-    background-size: 100% auto;
-    background-position: center;
 
-
+.header .nav-link:hover,
+.header .nav-link:focus {
+  color: #e6ecf3;
 }
-    */
-  body {
-    background-image: url("images/stock/903aceed-4274-42fd-ad40-318c555bffcc.webp");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}  
+    
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: #13294b;
+  background-color: #eef3f8;
+  background-image:
+    linear-gradient(to right, rgba(12, 53, 106, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(12, 53, 106, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(226, 235, 246, 0.45) 100%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+}
 
 /*Főoldal*/
 #motto-container {
@@ -59,11 +59,6 @@
     padding: auto;
 }
 
-.img-row{
-   
-
-
-}
 
 .image-button {
     display: flex;
@@ -121,7 +116,54 @@
     object-fit: contain;
 }
 
+/*  ======================
+    Szolgáltatások - style
+    ====================== */
 
+.szolg-container {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(12, 53, 106, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(12, 53, 106, 0.08);
+  margin-top: 2rem;
+}
+
+.szolg-ful {
+  background-color: #ffffff;
+  border: 1px solid rgba(12, 53, 106, 0.12) !important;
+  border-left: 4px solid #0c356a !important;
+  border-radius: 12px !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.szolg-ful:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(12, 53, 106, 0.08);
+}
+
+.subtitle-toggle {
+  color: #0c356a;
+  font-size: 1.15rem;
+}
+
+#felugroAblakGomb,
+.submit-btn {
+  background-color: #0c356a;
+  border-color: #0c356a;
+  color: #ffffff;
+  border-radius: 10px;
+}
+
+#felugroAblakGomb:hover,
+.submit-btn:hover {
+  background-color: #08254a;
+  border-color: #08254a;
+}
+
+.section-title {
+ 
+}
 
 /* =========================================
    ERŐ FORRÁS - ÁRAJÁNLATKÉRŐ ŰRLAP
