@@ -173,7 +173,6 @@ body {
 }
 
 .section-title {
- 
 }
 
 /* =========================================
@@ -532,3 +531,40 @@ ADATKEZELÉSI TÁJÉKOZTATÓ
   border: 0;
   display: block;
 }
+
+
+.video-txt-r {
+  background-color: #ffffff;
+  border-radius: 0 18px 18px 0;
+  padding: 1.5rem 2rem;
+  margin-block: 1.5rem;
+  margin-right: 0;
+  min-width: 0;
+  box-shadow: 0 10px 24px rgba(12, 53, 106, 0.08);
+ 
+}
+@media (min-width: 768px) {
+  .video-txt-r {
+    flex: 0 0 calc(50% - 1.5rem);
+    max-width: calc(50% - 1.5rem);
+    margin-right: 1.5rem;
+  }
+}
+.video-txt-l {
+  background-color: #ffffff;
+  border-radius: 18px 0 0 18px;
+  padding: 1.5rem 2rem;
+  margin-block: 1.5rem;
+  margin-right: 0;
+  min-width: 0;
+  box-shadow: 0 10px 24px rgba(12, 53, 106, 0.08);
+ 
+}
+@media (min-width: 768px) {
+  .video-txt-l {
+    flex: 0 0 calc(50% - 1.5rem);
+    max-width: calc(50% - 1.5rem);
+    margin-left: 1.5rem;
+  }
+}
+
