@@ -5,20 +5,45 @@
 .header {
   position: sticky;
   top: 0;
-  padding: 10px 16px;
+  padding: 2px 16px;
   z-index: 9999;
-  background-color: #1B354B ;
-  
+  background-color: #1B354B ; 
 }
-.header .navbar-brand,
-.header .nav-link {
-  color: #ffffff;
+.header .navbar {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
 }
 
-.header .nav-link:hover,
-.header .nav-link:focus {
-  color: #e6ecf3;
+.header .navbar-brand {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-right: 0.75rem;
 }
+
+
+.logo {
+  width: clamp(7rem, 14vw, 10.5rem);
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.nav-link {
+  color: #8398aa !important;
+  font-size: 1.25em !important;
+}
+
+
+.nav-link:hover,
+.nav-link:focus {
+  color: #e6ecf3 !important;
+  transform: scale(1.03);
+}
+
+.nav-link:active{
+  transform: scale(0.95);  
+}
+
+
     
 body {
   min-height: 100vh;
@@ -56,11 +81,7 @@ body {
     padding-left: 7%;
     color: #021831;
 }
-.logo {
-    width: 15rem;
-    max-width: 100%;
-    height: auto;
-}
+
 .img-container{
     background-color: #ffffff;
     padding: 1.5em;
@@ -85,7 +106,6 @@ body {
     background-position: center;
 
     border-radius: 15px;
-    border: 2px #1B354B;
     color: white;
     text-decoration: none;
 
