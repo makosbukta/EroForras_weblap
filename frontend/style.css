@@ -499,3 +499,25 @@ ADATKEZELÉSI TÁJÉKOZTATÓ
     background-color: var(--eroforras-blue);
     color: #ffffff;
 }
+
+/*  ===============
+    oktatás video
+    =============== */
+
+.yt-frame {
+  position: relative;
+ 
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  /* Safari / Chromium compositing fix for iframes */
+  transform: translateZ(0);
+  box-shadow: 0 12px 28px rgba(12, 53, 106, 0.12);
+}
+
+.yt-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
