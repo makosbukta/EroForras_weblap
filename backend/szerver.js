@@ -1,66 +1,136 @@
 import http from "node:http";
-import { fnTesztNevMentese } from "./adatbazis.js";
+import { 
+  supabaseKapcsolat,
+  ajanlatkeresMentese 
+} from "./adatbazis.js";
 
-const iPort = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 3000;
 
-function fnJsonValasz(oRes, iStatuszKod, oAdat) {
-  oRes.writeHead(iStatuszKod, {
+function jsonValasz(res, iStatuszKod, adat) {
+  res.writeHead(iStatuszKod, {
     "Content-Type": "application/json; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
   });
-  oRes.end(JSON.stringify(oAdat));
+  res.end(JSON.stringify(adat));
 }
 
-async function fnTorzsBeolvasasa(oReq) {
-  let sNyers = "";
-  for await (const oDarab of oReq) {
-    sNyers += oDarab;
+async function fnTorzsBeolvasasa(req) {
+  let nyers = "";
+  for await (const darab of req) {
+    nyers += darab;
   }
-  return sNyers ? JSON.parse(sNyers) : {};
+  return nyers ? JSON.parse(nyers) : {};
 }
 
-const oSzerver = http.createServer(async (oReq, oRes) => {
-  const oUrl = new URL(oReq.url || "/", `http://localhost:${iPort}`);
+const szerver = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://localhost:${port}`);
 
-  if (oReq.method === "OPTIONS") {
-    oRes.writeHead(204, {
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     });
-    oRes.end();
+    res.end();
     return;
   }
 
-  if (oReq.method === "POST" && oUrl.pathname === "/api/teszt-regisztracio") {
+  if (req.method === "POST" && url.pathname === "/api/teszt-regisztracio") {
     try {
-      const oTorzs = await fnTorzsBeolvasasa(oReq);
-      const sNev = typeof oTorzs.nev === "string" ? oTorzs.nev.trim() : "";
+      const torzs = await fnTorzsBeolvasasa(req);
+      const sNev = typeof torzs.nev === "string" ? torzs.nev.trim() : "";
 
       if (!sNev) {
-        fnJsonValasz(oRes, 400, { ok: false, uzenet: "A név megadása kötelező." });
+        jsonValasz(res, 400, { ok: false, uzenet: "A név megadása kötelező." });
         return;
       }
 
       const oMentettSor = await fnTesztNevMentese(sNev);
-      fnJsonValasz(oRes, 201, { ok: true, adat: oMentettSor });
+      jsonValasz(res, 201, { ok: true, adat: oMentettSor });
     } 
-    catch (oHiba) {
-      console.error("Mentési hiba:", oHiba);
-      const iStatusz = oHiba instanceof SyntaxError ? 400 : 500;
-      fnJsonValasz(oRes, iStatusz, {
+    catch (hiba) {
+      console.error("Mentési hiba:", hiba);
+      const statusz = hiba instanceof SyntaxError ? 400 : 500;
+      jsonValasz(res, statusz, {
         ok: false,
-        uzenet: oHiba.message || "Szerveroldali hiba történt.",
+        uzenet: hiba.message || "Szerveroldali hiba történt.",
       });
     }
     return;
   }
 
-  fnJsonValasz(oRes, 404, { ok: false, uzenet: "A végpont nem található." });
+  jsonValasz(res, 404, { ok: false, uzenet: "A végpont nem található." });
 });
 
-oSzerver.listen(iPort, () => {
-  console.log(`Backend fut: http://localhost:${iPort}`);
+szerver.listen(port, () => {
+  console.log(`Backend fut: http://localhost:${port}`);
 });
+
+// szerver.js (a POST /api/ajanlatkeres ágban)
+// 1. CORS-fejléc (ha a frontend másik portról jön, pl. Live Server)
+// 2. JSON body beolvasása
+// 3. Kötelező mezők és services tömb ellenőrzése
+// 4. Mentés a Supabase-be:
+let mentett = null;
+
+try {
+  mentett = await ajanlatkeresMentese(supabaseKapcsolat, {
+    contact_name: payload.contact_name,
+    email: payload.email,
+    phone: payload.phone ?? null,
+    company_name: payload.company_name,
+    tax_number: payload.tax_number ?? null,
+    industry: payload.industry,
+    employee_count: payload.employee_count ?? 0,
+    payslip_count: payload.payslip_count ?? null,
+    services: payload.services,
+    language: payload.language,
+    message: payload.message ?? null,
+    privacy_acknowledged: true,
+  });
+} catch (dbHiba) {
+  //elkapjuk az adabázis oldali hibának lehetőségét:
+  console.error("Adatbázis mentési hiba:", dbHiba); //error üzenet a konzolon
+
+  //válasz üzenet
+  res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" }); 
+  res.end(JSON.stringify({
+    ok: false,
+    uzenet: "Az ajánlatkérés mentése sikertelen volt.",
+  }));
+  return;
+}
+
+//itt elkapjuk az érvénytelen mentés lehetőségét
+if (!mentett || !mentett.id) {
+  res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify({
+    ok: false,
+    uzenet: "A mentés nem adott vissza érvényes rekordot.",
+  }));
+  return;
+}
+
+// Innen biztosan van mentett rekord -> mehet a log, e-mail, 201-es válasz
+console.log("Új ajánlatkérés mentve:", {
+  id: mentett.id,
+  ugyfelkod: mentett.ugyfelkod,
+});
+
+//email küldése a rögzítésről(email cím, név, dátum, ügyfélkód): 
+
+
+//visszajelzés a felhasználónak a sikeres rögzítésről
+res.writeHead(201, { "Content-Type": "application/json; charset=utf-8" });
+res.end(JSON.stringify({
+  ok: true,
+  uzenet: "Az árajánlatkérés sikeresen rögzítve.",
+  id: mentett.id,
+  ugyfelkod: mentett.ugyfelkod,
+  emailElkulde,
+}));
+
+// Válasz a kliens.js-nek:
+// 201 Created + { ok: true, id: mentett.id, ugyfelkod: mentett.ugyfelkod }
