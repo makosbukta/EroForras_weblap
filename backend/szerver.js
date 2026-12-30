@@ -87,8 +87,7 @@ try {
     payslip_count: payload.payslip_count ?? null,
     services: payload.services,
     language: payload.language,
-    message: payload.message ?? null,
-    privacy_acknowledged: true,
+    message: payload.message ?? null
   });
 } catch (dbHiba) {
   //elkapjuk az adabázis oldali hibának lehetőségét:

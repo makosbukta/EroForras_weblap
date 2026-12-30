@@ -150,11 +150,10 @@ export function quoteFormInditasa({ form, visszajelzesElem = null, kuldesFv }) {
     esemeny.preventDefault();
     allapotFrissites();
 
-    const formAdat = new FormData(form);
-    const szolgaltatasok = formAdat
-      .getAll("services[]")
-      .map((v) => String(v).trim())
-      .filter(Boolean);
+    const szolgaltatasok = Array.from(
+      form.querySelectorAll('input[name="services[]"]:checked'),
+      (elem) => elem.value
+    );
 
     if (szolgaltatasok.length === 0) {
       if (visszajelzesElem) {
