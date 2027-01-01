@@ -4,8 +4,12 @@ import {
   ajanlatkeresMentese 
 } from "./adatbazis.js";
 
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 3000; // elősször a környezeti változóból próbáljuk, ha nincs, akkor 3000
 
+////////////////////////////////////////////////////////////////
+/* függvények a szerver.js-ben*/
+
+// ez a függvény JSON formátumban adja vissza a választ a kliensnek
 function jsonValasz(res, iStatuszKod, adat) {
   res.writeHead(iStatuszKod, {
     "Content-Type": "application/json; charset=utf-8",
@@ -16,6 +20,17 @@ function jsonValasz(res, iStatuszKod, adat) {
   res.end(JSON.stringify(adat));
 }
 
+function hibaUzenet(res, iStatuszKod, sUzenet) {
+  res.writeHead(iStatuszKod, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  });
+  res.end(JSON.stringify({ ok: false, uzenet: sUzenet }));
+}
+
+// ez a függvény beolvassa a POST kérés törzsét és JSON-ként visszaadja
 async function fnTorzsBeolvasasa(req) {
   let nyers = "";
   for await (const darab of req) {
@@ -24,9 +39,13 @@ async function fnTorzsBeolvasasa(req) {
   return nyers ? JSON.parse(nyers) : {};
 }
 
-const szerver = http.createServer(async (req, res) => {
-  const url = new URL(req.url || "/", `http://localhost:${port}`);
+//////////////////////////////////////////////////////////////////
+/* HTTP szerver létrehozása */
 
+const szerver = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://localhost:${port}`); // A teljes URL-t létrehozzuk a kérésből, hogy könnyebben tudjunk dolgozni vele
+
+  // CORS fejlécek beállítása minden válaszhoz
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "Access-Control-Allow-Origin": "*",
@@ -37,33 +56,7 @@ const szerver = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === "POST" && url.pathname === "/api/teszt-regisztracio") {
-    try {
-      const torzs = await fnTorzsBeolvasasa(req);
-      const sNev = typeof torzs.nev === "string" ? torzs.nev.trim() : "";
-
-      if (!sNev) {
-        jsonValasz(res, 400, { ok: false, uzenet: "A név megadása kötelező." });
-        return;
-      }
-
-      const oMentettSor = await fnTesztNevMentese(sNev);
-      jsonValasz(res, 201, { ok: true, adat: oMentettSor });
-    } 
-    catch (hiba) {
-      console.error("Mentési hiba:", hiba);
-      const statusz = hiba instanceof SyntaxError ? 400 : 500;
-      jsonValasz(res, statusz, {
-        ok: false,
-        uzenet: hiba.message || "Szerveroldali hiba történt.",
-      });
-    }
-    return;
-  }
-
-  jsonValasz(res, 404, { ok: false, uzenet: "A végpont nem található." });
-});
-
+  
 szerver.listen(port, () => {
   console.log(`Backend fut: http://localhost:${port}`);
 });
@@ -77,7 +70,7 @@ let mentett = null;
 
 try {
   mentett = await ajanlatkeresMentese(supabaseKapcsolat, {
-    contact_name: payload.contact_name,
+    contact_name: payload.contact_name ?? null,
     email: payload.email,
     phone: payload.phone ?? null,
     company_name: payload.company_name,
@@ -88,17 +81,22 @@ try {
     services: payload.services,
     language: payload.language,
     message: payload.message ?? null
+
+    
   });
+
+  //üzenünk a kliensnek, ha nincs minden kötelező mező kitöltve
+  if (!payload.contact_name || !payload.email || !payload.company_name || !payload.employee_count || !payload.services || !payload.language) {
+    hibaUzenet(res, 400, "Nincs minden kötelező mező kitöltve.");
+
+    return; //kilépünk a függvényből, nem folytatjuk a mentést
+  }
 } catch (dbHiba) {
   //elkapjuk az adabázis oldali hibának lehetőségét:
   console.error("Adatbázis mentési hiba:", dbHiba); //error üzenet a konzolon
 
   //válasz üzenet
-  res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" }); 
-  res.end(JSON.stringify({
-    ok: false,
-    uzenet: "Az ajánlatkérés mentése sikertelen volt.",
-  }));
+  
   return;
 }
 
@@ -118,7 +116,7 @@ console.log("Új ajánlatkérés mentve:", {
   ugyfelkod: mentett.ugyfelkod,
 });
 
-//email küldése a rögzítésről(email cím, név, dátum, ügyfélkód): 
+//email küldése a rögzítésről(email cím, név, dátum, ügyfélkód) - még nincs implementálva, de a logban látszik, hogy itt kellene történnie: 
 
 
 //visszajelzés a felhasználónak a sikeres rögzítésről
